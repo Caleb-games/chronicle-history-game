@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24170f">
+  <meta name="description" content="Chronicle is a fast-paced history trivia game. Name seven answers, climb through eight eras, and earn your title.">
+  <title>Chronicle: A History Challenge</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      --ink:#2c1d12; --muted:#77634d; --paper:#f5ead1; --page:#dcc89f;
+      --red:#7a2428; --gold:#b17a24; --line:#b89a67; --green:#315b35;
+      --bad:#96372d; --shadow:rgba(44,29,18,.22);
+    }
+    @media (prefers-color-scheme:dark) {
+      :root { --ink:#efe2c5; --muted:#baa990; --paper:#2b2117; --page:#150f09;
+        --red:#dda64a; --gold:#edbd5c; --line:#725738; --green:#91b978; --bad:#ee8c79; --shadow:rgba(0,0,0,.35); }
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; color:var(--ink);
+      font:16px/1.5 Georgia,"Times New Roman",serif;
+      background:radial-gradient(ellipse at 50% -20%,var(--paper),var(--page) 78%) fixed;
+      padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    }
+    button,input { font:inherit; }
+    button { border:0; border-radius:4px; cursor:pointer; }
+    #app { max-width:560px; margin:auto; }
+    .card {
+      position:relative; overflow:hidden; background:var(--paper);
+      border:4px double var(--line); border-radius:5px; padding:24px;
+      box-shadow:0 10px 30px var(--shadow);
+    }
+    h1,h2,p { margin-top:0; }
+    h1 { margin:8px 0; text-align:center; color:var(--red); font-size:40px;
+      letter-spacing:.12em; text-transform:uppercase; }
+    h2 { font-size:22px; text-align:center; margin-bottom:16px; }
+    .seal {
+      width:88px; height:88px; margin:0 auto 12px; display:grid; place-items:center;
+      border-radius:50%; background:radial-gradient(circle at 35% 30%,#c44b50,#7a2428 62%,#431114);
+      color:#f5d58a; box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 0 0 5px rgba(255,255,255,.09);
+      font-size:43px; animation:seal-in .7s cubic-bezier(.2,1.4,.4,1) both;
+    }
+    .ornament { text-align:center; color:var(--gold); letter-spacing:.7em; margin:-4px 0 12px; }
+    .lede { max-width:440px; margin:8px auto 18px; text-align:center; color:var(--muted); font-style:italic; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); margin:20px 0; border-block:1px solid var(--line); }
+    .stats div { padding:12px 4px; text-align:center; }
+    .stats strong { display:block; color:var(--red); font-size:29px; line-height:1.1; }
+    .stats span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.11em; }
+    .primary { display:block; width:100%; max-width:260px; margin:18px auto 4px; padding:14px 18px;
+      background:var(--red); color:#fff8e8; font-weight:bold; letter-spacing:.06em;
+      box-shadow:0 5px 14px rgba(80,25,20,.2); }
+    .primary:hover { filter:brightness(1.12); }
+    .primary:focus-visible,.secondary:focus-visible,input:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+    .top { display:flex; justify-content:space-between; color:var(--muted); font-size:14px; }
+    .timer { height:8px; margin:8px 0 18px; border-radius:8px; overflow:hidden; background:var(--line); }
+    .timer i { display:block; height:100%; width:100%; background:var(--red); transition:width .1s linear; }
+    .prompt { min-height:60px; display:flex; align-items:center; justify-content:center; font-size:24px;
+      text-align:center; margin:16px 0 8px; }
+    input { width:100%; padding:13px 14px; border:2px solid var(--line); border-radius:5px;
+      background:var(--page); color:var(--ink); }
+    input:disabled { opacity:.65; }
+    .secondary { margin-top:12px; padding:11px 16px; background:var(--red); color:#fff8e8; font-weight:bold; }
+    .feedback { min-height:125px; display:grid; place-items:center; text-align:center; padding:12px 4px 4px; }
+    .rating { display:inline-block; padding:6px 14px; border:3px double currentColor; border-radius:6px;
+      font-weight:bold; text-transform:uppercase; letter-spacing:.08em; transform:rotate(-3deg);
+      animation:seal-in .55s cubic-bezier(.2,1.4,.4,1) both; }
+    .r10{color:#817458}.r30{color:#397d43}.r50{color:#356da8}.r80{color:#8251a3}.r100{color:var(--gold);font-size:28px}
+    .lost { color:var(--bad); }
+    .details { color:var(--muted); margin-top:8px; }
+    .timeline { height:58px; position:relative; margin:12px 6px 4px; }
+    .track,.progress { position:absolute; top:17px; height:4px; left:0; border-radius:4px; }
+    .track { right:0; background:var(--line); }
+    .progress { width:0; background:var(--gold); transition:width 1s ease; }
+    .node { position:absolute; top:4px; width:31px; height:31px; margin-left:-15px; display:grid; place-items:center;
+      border:2px solid var(--line); border-radius:50%; background:var(--paper); filter:grayscale(1); opacity:.55; }
+    .node.on { filter:none; opacity:1; border-color:var(--gold); }
+    .era { min-height:24px; text-align:center; color:var(--gold); font-variant:small-caps; font-weight:bold; letter-spacing:.08em; }
+    .ladder { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; margin:14px 0; }
+    .ladder div { display:flex; justify-content:space-between; gap:8px; border-bottom:1px dotted var(--line); padding:5px 3px; }
+    .ladder span { color:var(--muted); }
+    .ladder .current { background:var(--red); color:#fff8e8; border-radius:3px; padding-inline:6px; }
+    .ladder .current span { color:#fff8e8; }
+    .final-score { text-align:center; color:var(--red); font-size:52px; font-weight:bold; line-height:1; }
+    .small { text-align:center; color:var(--muted); font-size:13px; }
+    @keyframes seal-in { from{opacity:0;transform:scale(3) rotate(-18deg)} to{opacity:1;transform:scale(1) rotate(-3deg)} }
+    @media (max-width:420px) { body{padding-inline:10px}.card{padding:18px 14px}h1{font-size:32px}.ladder{grid-template-columns:1fr}.prompt{font-size:21px}.stats strong{font-size:24px} }
+    @media (prefers-reduced-motion:reduce) { *{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+  </style>
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+  <script>
+    "use strict";
+    const app=document.getElementById("app");
+    const ERAS=[
+      ["Stone Age","🔥",0],["Bronze Age","🏺",60],["Iron Age","⚔️",140],
+      ["Classical Age","🏛",230],["Middle Ages","🏰",320],["Renaissance","🎨",410],
+      ["Industrial Age","⚙️",500],["Modern Age","🚀",600]
+    ];
+    const TITLES=["Cave Scribbler","Clay Tablet Keeper","Forge Apprentice","Forum Orator","Castle Chronicler","Court Polymath","Master of Progress","Grand Historian"];
+    const TIERS={10:"Peasant",30:"Merchant",50:"Knight",80:"Noble",100:"Chronicle"};
+    const BASE=[
+      ["Name a Roman emperor",[["5","Augustus|Octavian"],["5","Nero"],["5","Caligula"],["15","Trajan"],["15","Hadrian"],["15","Marcus Aurelius"],["30","Vespasian"],["30","Diocletian"],["60","Aurelian"],["100","Pertinax"]]],
+      ["Name a battle of World War II",[["5","Stalingrad"],["5","Midway"],["5","D-Day|Normandy"],["15","Dunkirk"],["15","El Alamein"],["30","Guadalcanal"],["30","Kursk"],["60","Monte Cassino"],["60","Coral Sea"],["100","Kohima"]]],
+      ["Name a queen or female ruler",[["5","Cleopatra"],["5","Elizabeth I|Elizabeth"],["5","Victoria"],["15","Hatshepsut"],["15","Boudicca"],["30","Wu Zetian"],["30","Catherine the Great|Catherine"],["60","Zenobia"],["100","Raziah Sultana|Razia"],["100","Sobekneferu"]]],
+      ["Name an explorer",[["5","Christopher Columbus|Columbus"],["5","Magellan"],["5","Marco Polo"],["15","Vasco da Gama"],["15","James Cook"],["30","Ibn Battuta"],["30","Zheng He"],["60","Bartolomeu Dias"],["100","Pytheas"],["100","Xuanzang"]]],
+      ["Name an ancient civilization",[["5","Egypt|Egyptian"],["5","Rome|Roman"],["5","Greece|Greek"],["15","Sumer"],["15","Babylon"],["30","Minoan"],["30","Carthage"],["60","Aksum|Axum"],["60","Nubia"],["100","Mitanni"]]],
+      ["Name a war",[["5","Vietnam War|Vietnam"],["5","World War I|WWI|The Great War"],["5","World War II|WWII"],["5","American Civil War|Civil War"],["15","Korean War|Korea"],["30","Spanish Civil War"],["30","Six-Day War"],["60","Winter War"],["100","Football War"],["100","Emu War"]]],
+      ["Name an ancient or medieval city",[["5","Rome"],["5","Athens"],["5","Babylon"],["15","Alexandria"],["15","Constantinople|Byzantium|Istanbul"],["30","Angkor"],["30","Timbuktu"],["60","Pataliputra"],["60","Great Zimbabwe|Zimbabwe"],["100","Hattusa"]]],
+      ["Name a US president before 1900",[["5","George Washington|Washington"],["5","Abraham Lincoln|Lincoln"],["5","Thomas Jefferson|Jefferson"],["15","Andrew Jackson|Jackson"],["15","Ulysses S. Grant|Grant"],["30","James K. Polk|Polk"],["30","Grover Cleveland|Cleveland"],["60","Millard Fillmore|Fillmore"],["60","Chester A. Arthur|Arthur"],["60","Martin Van Buren|Van Buren"]]],
+      ["Name an ancient philosopher",[["5","Socrates"],["5","Plato"],["5","Aristotle"],["15","Confucius"],["15","Diogenes"],["15","Pythagoras"],["30","Epictetus"],["30","Laozi|Lao Tzu"],["60","Zeno"],["100","Xunzi"],["100","Protagoras"]]]
+    ];
+    const EXTRA=[
+      "Name a pharaoh of ancient Egypt","Name a Greek god or goddess","Name a Chinese dynasty",
+      "Name an Ottoman sultan","Name a king of France","Name a monarch of England or Britain",
+      "Name a famous treaty","Name a Renaissance artist","Name a scientist born before 1850",
+      "Name a Civil War general","Name a famous woman from history who was not a ruler",
+      "Name a World War I battle","Name a Cold War event or crisis","Name a Byzantine emperor",
+      "Name a Crusade or crusader state","Name an ancient historian","Name a medieval English king",
+      "Name a French Revolution figure","Name an Enlightenment thinker","Name a famous naval battle",
+      "Name a US president after 1900","Name an abolitionist","Name a Native American leader",
+      "Name a female scientist from history","Name a historical document or charter"
+    ];
+
+    function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\b(the|of|battle|war|emperor|king|queen|dynasty|empire)\b/g," ").replace(/\s+/g," ").trim(); }
+    function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+    function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+    function seed(s){ let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)} return h>>>0; }
+    function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+    function shuffle(a,r){ a=a.slice(); for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+    function dayQuestions(){
+      const r=rng(seed("chronicle-"+today())); const questions=[];
+      const pool=BASE.map(x=>({q:x[0],answers:x[1].map(a=>({tier:PV(a[0]),names:a[1].split("|")}))}));
+      return shuffle(pool,r).slice(0,7);
+    }
+    function PV(v){ return {5:10,15:30,30:50,60:80,100:100}[Number(v)]||10; }
+    function eraOf(score){ let e=0; for(let i=0;i<ERAS.length;i++) if(score>=ERAS[i][2]) e=i; return e; }
+    function eraPosition(score){ let e=eraOf(score); if(e>=7) return 1; let span=ERAS[e+1][2]-ERAS[e][2]; return (e+(score-ERAS[e][2])/span)/7; }
+    function timeline(score,current=false){
+      let e=eraOf(score), nodes=ERAS.map((r,i)=>`<span class="node ${i<=e?"on":""}" style="left:${i/7*100}%">${r[1]}</span>`).join("");
+      return `<div class="timeline"><div class="track"></div><div class="progress" style="width:${eraPosition(score)*100}%"></div>${nodes}</div><div class="era">${current?"":e>0?"":""}${ERAS[e][0]}</div>`;
+    }
+    function ladder(current=-1){
+      return `<div class="ladder">${ERAS.map((r,i)=>`<div class="${i===current?"current":""}"><b>${r[1]} ${TITLES[i]}</b><span>${i<7?r[2]+"–"+(ERAS[i+1][2]-1):r[2]+"+"}</span></div>`).join("")}</div>`;
+    }
+    function dateLabel(){ return new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}); }
+    function findAnswer(question,input){
+      const n=norm(input); if(!n)return null;
+      for(const a of question.answers){
+        if(a.names.some(name=>norm(name)===n)) return {tier:a.tier,name:a.names[0]};
+      }
+      if(n.length>=5){
+        let matches=[];
+        for(const a of question.answers){
+          for(const name of a.names){
+            let nd=lev(n,Math.min?norm(name):norm(name)); if(nd<=1) matches.push({tier:a.tier,name:a.names[0]});
+          }
+        }
+        if(matches.length===1)return matches[0];
+      }
+      return null;
+    }
+    function lev(a,b){ const d=Array.from({length:a.length+1},()=>[]); for(let i=0;i<=a.length;i++)d[i][0]=i; for(let j=0;j<=b.length;j++)d[0][j]=j; for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+
+    let state=null, timer=null, deadline=0, completedKey="chronicle-completed-"+today();
+
+    function home(){
+      clearInterval(timer);
+      const best=Number(localStorage.getItem("chronicle-best")||0);
+      app.innerHTML=`<section class="card"><div class="seal" aria-hidden="true">⚜</div><h1>Chronicle</h1><div class="ornament">❦ ❦ ❦</div><p class="lede">Climb through eight eras of history. The rarer your answer, the farther you travel.</p><p class="small">${dateLabel()} · Today’s chronicle</p><div class="stats"><div><strong>7</strong><span>Prompts</span></div><div><strong>30s</strong><span>Each</span></div><div><strong>${best}</strong><span>Best score</span></div></div>${ladder()}<p class="small">Common answers earn little. Rare answers earn legend.</p><button class="primary" id="start">${localStorage.getItem(completedKey)?"Replay today’s chronicle":"Begin the chronicle"}</button></section>`;
+      document.getElementById("start").onclick=start;
+    }
+    function start(){
+      state={questions:dayQuestions(),index:0,score:0,log:[]};
+      ask();
+    }
+    function ask(){
+      clearInterval(timer);
+      const q=state.questions[state.index];
+      app.innerHTML=`<section class="card"><div class="top"><span>Prompt ${state.index+1} of 7</span><span>Score <b id="score">${state.score}</b></span></div><div class="timer" role="progressbar" aria-label="Time remaining"><i id="bar"></i></div>${timeline(state.score,true)}<h2 class="prompt">${esc(q.q)}</h2><label class="small" for="answer">Your answer</label><input id="answer" autocomplete="off" spellcheck="false" maxlength="100" placeholder="Type an answer" aria-describedby="feedback"><div class="feedback" id="feedback"></div><button class="secondary" id="submit">Submit answer</button></section>`;
+      const input=document.getElementById("answer");
+      input.focus();
+      document.getElementById("submit").onclick=()=>submit(input.value);
+      input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();submit(input.value)}};
+      deadline=Date.now()+30000;
+      timer=setInterval(()=>{
+        const left=Math.max(0,deadline-Date.now()), pct=left/30000*100;
+        document.getElementById("bar").style.width=pct+"%";
+        if(left<=0)finish("",null,true);
+      },100);
+    }
+    function submit(value){
+      if(!state||state.done)return;
+      if(!norm(value)){document.getElementById("answer").focus();return;}
+      const hit=findAnswer(state.questions[state.index],value);
+      if(hit)finish(value,hit,false);
+      else{
+        const feedback=document.getElementById("feedback");
+        feedback.innerHTML=`<div class="lost"><b>Not in the chronicle</b><br><span class="details">Try another answer.</span></div>`;
+      }
+    }
+    function finish(value,hit,timedOut=false){
+      if(state.done)return;
+      state.done=true; clearInterval(timer);
+      const old=state.score; const points=hit?hit.tier:0; state.score+=points;
+      state.log.push({value,hit,points,timedOut});
+      document.getElementById("answer").disabled=true;
+      document.getElementById("submit").disabled=true;
+      const best=Number(localStorage.getItem("chronicle-best")||0);
+      if(state.score>best)localStorage.setItem("chronicle-best",String(state.score));
+      let html;
+      if(hit){
+        html=`<div><div class="rating r${hit.tier}">${TIERS[hit.tier]}</div><div class="details"><b>${esc(hit.name)}</b> · ${hit.tier} points</div></div>`;
+      }else{
+        html=`<div><div class="rating lost">${timedOut?"The sands run out":"Lost to the ages"}</div><div class="details">${timedOut?"No answer was recorded.":"That answer was not recognized."}</div></div>`;
+      }
+      document.getElementById("feedback").innerHTML=html;
+      document.getElementById("score").textContent=state.score;
+      const progress=document.querySelector(".progress"); if(progress)progress.style.width=eraPosition(state.score)*100+"%";
+      const era=document.querySelector(".era"); if(era)era.textContent=ERAS[eraOf(state.score)][0];
+      setTimeout(()=>{
+        const button=document.getElementById("submit");
+        button.disabled=false;
+        button.textContent=state.index<6?"Continue to next prompt ›":"Reveal final tally ›";
+        button.onclick=()=>{state.done=false;state.index++;state.index<7?ask():finishGame()};
+      },650);
+    }
+    function finishGame(){
+      clearInterval(timer);
+      const score=state.score, era=eraOf(score);
+      localStorage.setItem(completedKey,"true");
+      app.innerHTML=`<section class="card"><p class="small">Your journey through time is complete</p>${timeline(score,true)}<div class="final-score">${score}</div><p class="small">points · ${ERAS[era][0]}</p><h2>${ERAS[era][1]} ${TITLES[era]}</h2>${ladder(era)}<p class="small">A fresh chronicle arrives tomorrow.</p><button class="primary" id="again">Replay today’s chronicle</button></section>`;
+      document.getElementById("again").onclick=start;
+    }
+    home();
+    if("serviceWorker" in navigator){
+      window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    }
+  </script>
+</body>
+</html>

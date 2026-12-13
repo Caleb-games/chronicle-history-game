@@ -1,0 +1,9 @@
+{
+  "name": "Chronicle: A History Challenge",
+  "short_name": "Chronicle",
+  "description": "A seven-round daily history trivia game.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#150f09",
+  "theme_color": "#24170f"
+}
