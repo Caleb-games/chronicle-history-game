@@ -1,6 +1,6 @@
 # Chronicle
 
-A self-contained, installable browser history trivia game.
+A self-contained, installable browser history trivia game. It is free to play and does not require an account or sign-up. Your best score is saved in this browser only.
 
 ## Run locally
 

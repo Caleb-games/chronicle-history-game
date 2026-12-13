@@ -170,7 +170,7 @@
     function home(){
       clearInterval(timer);
       const best=Number(localStorage.getItem("chronicle-best")||0);
-      app.innerHTML=`<section class="card"><div class="seal" aria-hidden="true">⚜</div><h1>Chronicle</h1><div class="ornament">❦ ❦ ❦</div><p class="lede">Climb through eight eras of history. The rarer your answer, the farther you travel.</p><p class="small">${dateLabel()} · Today’s chronicle</p><div class="stats"><div><strong>7</strong><span>Prompts</span></div><div><strong>30s</strong><span>Each</span></div><div><strong>${best}</strong><span>Best score</span></div></div>${ladder()}<p class="small">Common answers earn little. Rare answers earn legend.</p><button class="primary" id="start">${localStorage.getItem(completedKey)?"Replay today’s chronicle":"Begin the chronicle"}</button></section>`;
+      app.innerHTML=`<section class="card"><div class="seal" aria-hidden="true">⚜</div><h1>Chronicle</h1><div class="ornament">❦ ❦ ❦</div><p class="lede">Climb through eight eras of history. The rarer your answer, the farther you travel.</p><p class="small">${dateLabel()} · Today’s chronicle</p><div class="stats"><div><strong>7</strong><span>Prompts</span></div><div><strong>30s</strong><span>Each</span></div><div><strong>${best}</strong><span>Best score</span></div></div>${ladder()}<p class="small">Common answers earn little. Rare answers earn legend.</p><button class="primary" id="start">${localStorage.getItem(completedKey)?"Replay today’s chronicle":"Begin the chronicle"}</button><p class="small">Free to play · No account or sign-up required</p></section>`;
       document.getElementById("start").onclick=start;
     }
     function start(){
